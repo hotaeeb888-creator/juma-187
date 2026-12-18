@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المصحف الشريف — رحمة بنت سعيد مبارك المسلمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --text: #1f2924;
+      --muted: #5c6b63;
+      --primary: #1b5e43;
+      --primary-soft: #e6f0eb;
+      --border: #dfd8c8;
+      --ayah-bg: #faf8f3;
+      --ayah-active: #dff0e7;
+      --font-size: 28px;
+    }
+
+    body[data-theme="fajr"] {
+      --bg: #f2f5f9;
+      --surface: #ffffff;
+      --text: #182230;
+      --muted: #54657a;
+      --primary: #1e4d7b;
+      --primary-soft: #e5eff8;
+      --border: #d5dfea;
+      --ayah-bg: #f8fafc;
+      --ayah-active: #dcebf7;
+    }
+
+    body[data-theme="sidra"] {
+      --bg: #f8f4ec;
+      --surface: #fffdf9;
+      --text: #2b2118;
+      --muted: #6e5c4d;
+      --primary: #7c4d25;
+      --primary-soft: #f5ebe1;
+      --border: #e5d8c5;
+      --ayah-bg: #fcf9f3;
+      --ayah-active: #f2e2d0;
+    }
+
+    body[data-theme="lulu"] {
+      --bg: #141917;
+      --surface: #1d2421;
+      --text: #eef2ef;
+      --muted: #a2b0a8;
+      --primary: #38a176;
+      --primary-soft: #22352d;
+      --border: #2c3732;
+      --ayah-bg: #181f1c;
+      --ayah-active: #244034;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button, select {
+      font-family: 'Tajawal', sans-serif;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.active, button:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 18px auto 40px;
+      padding: 0 16px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .sura-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quran-text {
+      font-family: 'Amiri', serif;
+      font-size: var(--font-size);
+      line-height: 2.3;
+    }
+
+    .ayah {
+      display: inline;
+      padding: 2px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .ayah:hover {
+      background: var(--primary-soft);
+    }
+
+    .ayah.playing {
+      background: var(--ayah-active);
+      outline: 1px solid var(--primary);
+    }
+
+    .ayah-num {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.65em;
+      color: var(--primary);
+      font-weight: 700;
+      margin: 0 4px;
+    }
+
+    .juz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .juz-btn.done {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .dhikr-item {
+      border: 1px solid var(--border);
+      background: var(--ayah-bg);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .dhikr-item.completed {
+      opacity: 0.65;
+      border-color: var(--primary);
+    }
+
+    .dhikr-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+
+    .dhikr-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--ayah-bg);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* صندوق إشعار مخصص بديل عن alert() */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 90vw;
+      transition: opacity 0.3s ease;
+    }
+
+    .toast-box button {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px 16px 32px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      header, .nav-tabs, .audio-bar, .sura-bar button, footer button, .toast-box { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body data-theme="rawda">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>المصحف الشريف — صدقة جارية</h1>
+        <p>عن روح المرحومة: رحمة بنت سعيد مبارك المسلمية — رحمها الله وغفر لها</p>
+      </div>
+      <div class="controls">
+        <button onclick="setTheme('rawda')">روضة</button>
+        <button onclick="setTheme('fajr')">نور الفجر</button>
+        <button onclick="setTheme('sidra')">سِدرة</button>
+        <button onclick="setTheme('lulu')">لؤلؤ</button>
+        <button onclick="changeFont(-2)">أ−</button>
+        <button onclick="changeFont(2)">أ+</button>
+        <button onclick="window.print()">طباعة / حفظ</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="nav-tabs">
+      <button id="tab-quran" class="active" onclick="showSection('quran')">المصحف الشريف</button>
+      <button id="tab-dua" onclick="showSection('dua')">إهداء ودعاء وختمات</button>
+      <button id="tab-adhkar" onclick="showSection('adhkar')">أذكار الصباح</button>
+    </div>
+
+    <!-- قسم المصحف -->
+    <section id="sec-quran" class="card">
+      <div class="sura-bar">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="suraSelect" onchange="loadSura(this.value)"></select>
+          <button onclick="prevSura()">السورة السابقة</button>
+          <button onclick="nextSura()">السورة التالية</button>
+        </div>
+        <div id="suraTitle" style="font-weight:700; color:var(--primary);"></div>
+      </div>
+
+      <div class="audio-bar">
+        <button id="playBtn" onclick="togglePlay()">▶ استماع للسورة</button>
+        <button onclick="stopAudio()">⏹ إيقاف</button>
+        <label style="font-size:0.85rem;">السرعة:
+          <select id="speedSelect" onchange="updateSpeed()">
+            <option value="0.8">هادئة</option>
+            <option value="1" selected>عادية</option>
+            <option value="1.2">أسرع قليلًا</option>
+          </select>
+        </label>
+        <span id="audioStatus" style="font-size:0.85rem; color:var(--muted);">اضغط على أي آية للاستماع إليها</span>
+      </div>
+
+      <div id="quranContainer" class="quran-text">جاري تحميل السورة...</div>
+      <audio id="quranAudio"></audio>
+    </section>
+
+    <!-- قسم الإهداء والدعاء والختمات -->
+    <section id="sec-dua" class="card hidden">
+      <h2 style="margin-top:0; color:var(--primary);">إهداء ودعاء للمرحومة رحمة بنت سعيد مبارك المسلمية</h2>
+      <p class="quran-text" style="font-size:1.3rem; line-height:2;">
+        اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا، وَعَافِهَا وَاعْفُ عَنْهَا، وَأَكْرِمْ نُزُلَهَا، وَوَسِّعْ مُدْخَلَهَا، وَاغْسِلْهَا بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهَا مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، وَأَبْدِلْهَا دَارًا خَيْرًا مِنْ دَارِهَا، وَأَهْلًا خَيْرًا مِنْ أَهْلِهَا، وَأَدْخِلْهَا الْجَنَّةَ، وَأَعِذْهَا مِنْ عَذَابِ الْقَبْرِ وَمِنْ عَذَابِ النَّارِ.
+        <br>
+        اللَّهُمَّ اجْعَلِ الْقُرْآنَ شَفِيعًا لَهَا يَوْمَ تَلْقَاكَ، وَنُورًا لَهَا فِي قَبْرِهَا، وَأَنِيسًا لَهَا فِي وَحْدَتِهَا، وَاجْعَلْ قَبْرَهَا رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ، وَاجْمَعْنَا بِهَا فِي الْفِرْدَوْسِ الْأَعْلَى.
+      </p>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;">
+
+      <h3 style="color:var(--primary);">ختمات تُهدى لها</h3>
+      <p>اضغط على كل جزء تقرؤه لها. عند إتمام ٣٠ جزءاً تُسجَّل ختمة تلقائياً. الختمات المكتملة: <strong id="khatmaCount">0</strong></p>
+      <div id="juzGrid" class="juz-grid"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="completeKhatma()">أتممتُ ختمة لها</button>
+        <button onclick="resetJuz()">تصفير الأجزاء</button>
+      </div>
+    </section>
+
+    <!-- قسم أذكار الصباح -->
+    <section id="sec-adhkar" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0; color:var(--primary);">أذكار الصباح</h2>
+        <button onclick="resetAdhkar()">ابدأ من جديد</button>
+      </div>
+      <div id="adhkarList"></div>
+    </section>
+  </main>
+
+  <!-- صندوق الرسائل والتنبيهات -->
+  <div id="toastBox" class="toast-box hidden" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button onclick="hideToast()">حسناً</button>
+  </div>
+
+  <footer>
+    <p>قال رسول الله ﷺ: «إذا مات الإنسان انقطع عنه عمله إلا من ثلاثة: إلا من صدقة جارية، أو علم يُنتفع به، أو ولد صالح يدعو له» (رواه مسلم)</p>
+    <p>إعداد وإهداء: جمعة البلوشي — فمن قرأ فلا ينسَ والدتي <strong>رحمة بنت سعيد مبارك المسلمية</strong> من صالح دعائه</p>
+  </footer>
+
+  <script>
+    const SURAHS = [
+      "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+      "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
+      "الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
+      "لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
+      "فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
+      "الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+      "الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
+      "نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+      "التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
+      "الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
+      "القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
+      "المسد","الإخلاص","الفلق","الناس"
+    ];
+
+    const ADHKAR = [
+      { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مرة واحدة" },
+      { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", count: 1, note: "مرة واحدة" },
+      { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مائة مرة" },
+      { text: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.", count: 100, note: "مائة مرة" },
+      { text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.", count: 10, note: "عشر مرات" }
+    ];
+
+    let currentSura = 1;
+    let ayahsData = [];
+    let currentAyahIdx = -1;
+    let isPlaying = false;
+    let fontSize = Number(localStorage.getItem("mushaf_font") || 28);
+    let toastTimer = null;
+
+    const audioEl = document.getElementById("quranAudio");
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMessage").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 6000);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBox").classList.add("hidden");
+    }
+
+    function init() {
+      const select = document.getElementById("suraSelect");
+      SURAHS.forEach((name, i) => {
+        const opt = document.createElement("option");
+        opt.value = i + 1;
+        opt.textContent = `${i + 1}. ${name}`;
+        select.appendChild(opt);
+      });
+
+      const savedTheme = localStorage.getItem("mushaf_theme") || "rawda";
+      setTheme(savedTheme);
+      document.documentElement.style.setProperty("--font-size", fontSize + "px");
+
+      const hash = window.location.hash;
+      if (hash && hash.startsWith("#s")) {
+        const num = parseInt(hash.replace("#s", ""), 10);
+        if (num >= 1 && num <= 114) currentSura = num;
+      }
+
+      loadSura(currentSura);
+      renderJuz();
+      renderAdhkar();
+    }
+
+    function setTheme(theme) {
+      document.body.setAttribute("data-theme", theme);
+      localStorage.setItem("mushaf_theme", theme);
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.min(48, Math.max(20, fontSize + delta));
+      document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      localStorage.setItem("mushaf_font", fontSize);
+    }
+
+    function showSection(name) {
+      ["quran", "dua", "adhkar"].forEach(sec => {
+        document.getElementById("sec-" + sec).classList.toggle("hidden", sec !== name);
+        document.getElementById("tab-" + sec).classList.toggle("active", sec === name);
+      });
+    }
+
+    async function loadSura(num) {
+      stopAudio();
+      currentSura = parseInt(num, 10);
+      document.getElementById("suraSelect").value = currentSura;
+      document.getElementById("suraTitle").textContent = `سورة ${SURAHS[currentSura - 1]} (${currentSura})`;
+      history.replaceState(null, "", `#s${currentSura}`);
+      const container = document.getElementById("quranContainer");
+      container.textContent = "جاري تحميل الآيات...";
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${currentSura}/quran-uthmani`);
+        const data = await res.json();
+        ayahsData = data.data.ayahs || [];
+        container.innerHTML = ayahsData.map((a, idx) =>
+          `<span class="ayah" id="ayah-${idx}" onclick="playAyah(${idx})">${a.text}<span class="ayah-num">﴿${a.numberInSurah}﴾</span></span>`
+        ).join(" ");
+      } catch (e) {
+        container.textContent = "تعذر جلب نص السورة حالياً. تأكد من الاتصال بالإنترنت.";
+      }
+    }
+
+    function prevSura() {
+      if (currentSura > 1) loadSura(currentSura - 1);
+    }
+
+    function nextSura() {
+      if (currentSura < 114) loadSura(currentSura + 1);
+    }
+
+    function getAudioUrl(globalAyahNumber) {
+      return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalAyahNumber}.mp3`;
+    }
+
+    function playAyah(idx) {
+      if (!ayahsData[idx]) return;
+      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("playing"));
+      currentAyahIdx = idx;
+      isPlaying = true;
+      document.getElementById("playBtn").textContent = "⏸ إيقاف مؤقت";
+      const el = document.getElementById("ayah-" + idx);
+      if (el) el.classList.add("playing");
+      audioEl.src = getAudioUrl(ayahsData[idx].number);
+      audioEl.playbackRate = parseFloat(document.getElementById("speedSelect").value || "1");
+      audioEl.play().catch(() => {
+        document.getElementById("audioStatus").textContent = "تعذر تشغيل الصوت تلقائياً";
+      });
+      document.getElementById("audioStatus").textContent = `يتم تشغيل الآية ${ayahsData[idx].numberInSurah}`;
+    }
+
+    function togglePlay() {
+      if (!ayahsData.length) return;
+      if (isPlaying && !audioEl.paused) {
+        audioEl.pause();
+        document.getElementById("playBtn").textContent = "▶ استئناف";
+        document.getElementById("audioStatus").textContent = "متوقف مؤقتاً";
+      } else if (currentAyahIdx >= 0 && audioEl.src) {
+        audioEl.play();
+        document.getElementById("playBtn").textContent = "⏸ إيقاف مؤقت";
+      } else {
+        playAyah(0);
+      }
+    }
+
+    function stopAudio() {
+      isPlaying = false;
+      currentAyahIdx = -1;
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("playing"));
+      document.getElementById("playBtn").textContent = "▶ استماع للسورة";
+      document.getElementById("audioStatus").textContent = "اضغط على أي آية للاستماع إليها";
+    }
+
+    function updateSpeed() {
+      audioEl.playbackRate = parseFloat(document.getElementById("speedSelect").value || "1");
+    }
+
+    audioEl.addEventListener("ended", () => {
+      if (isPlaying && currentAyahIdx + 1 < ayahsData.length) {
+        playAyah(currentAyahIdx + 1);
+      } else {
+        stopAudio();
+      }
+    });
+
+    function renderJuz() {
+      const doneJuz = JSON.parse(localStorage.getItem("rahma_juz") || "[]");
+      const khatmas = parseInt(localStorage.getItem("rahma_khatmas") || "0", 10);
+      document.getElementById("khatmaCount").textContent = khatmas;
+      const grid = document.getElementById("juzGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 30; i++) {
+        const btn = document.createElement("button");
+        btn.className = "juz-btn" + (doneJuz.includes(i) ? " done" : "");
+        btn.textContent = `الجزء ${i}`;
+        btn.onclick = () => toggleJuz(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function toggleJuz(j) {
+      let doneJuz = JSON.parse(localStorage.getItem("rahma_juz") || "[]");
+      if (doneJuz.includes(j)) {
+        doneJuz = doneJuz.filter(x => x !== j);
+      } else {
+        doneJuz.push(j);
+      }
+      if (doneJuz.length === 30) {
+        const k = parseInt(localStorage.getItem("rahma_khatmas") || "0", 10) + 1;
+        localStorage.setItem("rahma_khatmas", String(k));
+        doneJuz = [];
+        showToast("تقبّل الله منكم! تم تسجيل ختمة جديدة للمرحومة رحمة بنت سعيد مبارك المسلمية.");
+      }
+      localStorage.setItem("rahma_juz", JSON.stringify(doneJuz));
+      renderJuz();
+    }
+
+    function completeKhatma() {
+      const k = parseInt(localStorage.getItem("rahma_khatmas") || "0", 10) + 1;
+      localStorage.setItem("rahma_khatmas", String(k));
+      localStorage.setItem("rahma_juz", "[]");
+      renderJuz();
+      showToast("تقبّل الله منكم! تم تسجيل ختمة جديدة للمرحومة رحمة بنت سعيد مبارك المسلمية.");
+    }
+
+    function resetJuz() {
+      localStorage.setItem("rahma_juz", "[]");
+      renderJuz();
+    }
+
+    function renderAdhkar() {
+      const todayKey = "adhkar_" + new Date().toISOString().slice(0, 10);
+      const counts = JSON.parse(localStorage.getItem(todayKey) || "{}");
+      const list = document.getElementById("adhkarList");
+      list.innerHTML = "";
+      ADHKAR.forEach((item, idx) => {
+        const cur = counts[idx] || 0;
+        const done = cur >= item.count;
+        const div = document.createElement("div");
+        div.className = "dhikr-item" + (done ? " completed" : "");
+        div.onclick = () => {
+          counts[idx] = Math.min(item.count, cur + 1);
+          localStorage.setItem(todayKey, JSON.stringify(counts));
+          renderAdhkar();
+        };
+        div.innerHTML = `
+          <div class="dhikr-text">${item.text}</div>
+          <div class="dhikr-meta">
+            <span>${item.note}</span>
+            <strong>العدّ: ${cur} / ${item.count}</strong>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function resetAdhkar() {
+      const todayKey = "adhkar_" + new Date().toISOString().slice(0, 10);
+      localStorage.removeItem(todayKey);
+      renderAdhkar();
+    }
+
+    init();
+  </script>
+</body>
+</html>
